@@ -140,3 +140,26 @@ select{background:var(--fundo2);color:var(--txt);border:1px solid var(--borda);b
 .tour{max-width:1200px;margin:0 auto;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--borda);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .tour iframe{width:100%;height:100%;border:0;display:block}
 @media (max-width:640px){.tour{aspect-ratio:3/4}}
+
+/* torresmo */
+.torresmo{position:relative;overflow:hidden;min-height:640px;display:flex;align-items:center;padding:5rem 4vw;isolation:isolate}
+.torresmo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.torresmo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,3,2,.92) 0%,rgba(10,3,2,.7) 45%,rgba(120,50,0,.35) 100%)}
+.torresmo-txt{max-width:560px;position:relative;z-index:2}
+.torresmo h2{font:700 clamp(2.3rem,5vw,3.8rem)/1.02 'Oswald',sans-serif;text-transform:uppercase;color:#fff;transform:rotate(-4deg);margin-bottom:2.4rem;letter-spacing:-.01em;text-shadow:0 4px 18px rgba(0,0,0,.5)}
+.sucesso{display:inline-block;position:relative;font:400 1.45em/1 'Yellowtail',cursive;text-transform:none;color:var(--ouro);margin:.15em 0 0 -.1em;padding:0 .3em}
+.sucesso::before{content:"";position:absolute;left:-.4em;right:-.2em;top:.38em;height:.5em;background:#D2140C;z-index:-1;transform:skew(-12deg) rotate(-2deg);clip-path:polygon(2% 10%,100% 0,97% 100%,0 85%)}
+.torresmo ul{list-style:none;display:grid;gap:.5rem;font-size:1.08rem;color:#fff;margin-bottom:1.2rem}
+.torresmo p{color:#f3dccc;margin-bottom:1.6rem}
+.prato{position:absolute;z-index:1;filter:drop-shadow(0 25px 40px rgba(0,0,0,.6));animation:flutua 6s ease-in-out infinite}
+.prato.p1{width:clamp(220px,26vw,380px);top:-10px;right:30%}
+.prato.p2{width:clamp(320px,38vw,560px);right:-2%;bottom:6%;animation-delay:-3s}
+@keyframes flutua{50%{transform:translateY(-14px) rotate(2deg)}}
+@media (max-width:900px){
+  .torresmo{flex-direction:column;align-items:flex-start;padding-top:2rem}
+  .prato{position:relative;animation:none}
+  .prato.p1{display:none}
+  .prato.p2{width:85%;right:auto;bottom:auto;align-self:flex-end;margin:-1rem -4vw 1rem 0}
+  .torresmo-txt{order:2}
+}
+@media (prefers-reduced-motion:reduce){.prato{animation:none}}

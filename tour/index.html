@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tour Virtual 360° · Ribeiro Carnes e Assados</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ouro:#F2C230;--vinho:#8E1A10}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#fff;overflow:hidden}
+#pano{position:absolute;inset:0}
+.pnlm-load-box,.pnlm-panorama-info{display:none!important}
+
+/* véu de transição (escurece/clareia como um corte de vídeo) */
+#veu{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s ease;z-index:5}
+#veu.on{opacity:.55}
+
+/* carregamento inicial */
+#intro{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(#3a0b07,#0b0202);transition:opacity 1s}
+#intro.fim{opacity:0;pointer-events:none}
+#intro div{text-align:center}
+#intro img{width:120px;animation:pulsa 1.6s infinite}
+#intro p{margin-top:1rem;letter-spacing:.3em;font-size:.75rem;color:var(--ouro);text-transform:uppercase}
+@keyframes pulsa{50%{transform:scale(1.08)}}
+
+/* topo */
+.topo{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:.8rem;padding:1rem 1.2rem;background:linear-gradient(rgba(0,0,0,.65),transparent);pointer-events:none}
+.topo img{width:48px}
+.topo b{font-family:'Cinzel',serif;font-size:1.2rem;display:block;line-height:1}
+.topo small{color:var(--ouro);font-size:.72rem;letter-spacing:.15em;text-transform:uppercase}
+#cena{margin-left:auto;font-weight:600;font-size:.95rem;background:rgba(0,0,0,.45);border:1px solid rgba(242,194,48,.4);padding:.45rem .9rem;border-radius:99px;backdrop-filter:blur(6px)}
+
+/* barra de controles */
+.controles{position:absolute;right:1rem;top:50%;transform:translateY(-50%);z-index:10;display:grid;gap:.5rem}
+.controles button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.5);color:#fff;font-size:1.05rem;cursor:pointer;backdrop-filter:blur(6px);transition:.2s}
+.controles button:hover,.controles button.ativo{background:var(--ouro);color:#2a0a05;border-color:var(--ouro)}
+
+/* miniaturas */
+.miniaturas{position:absolute;left:0;right:0;bottom:0;z-index:10;padding:2.5rem 1rem 1rem;background:linear-gradient(transparent,rgba(0,0,0,.75));transition:transform .4s}
+.miniaturas.oculto{transform:translateY(100%)}
+.trilho{display:flex;gap:.6rem;overflow-x:auto;scrollbar-width:none;justify-content:safe center}
+.trilho button{flex:0 0 auto;width:128px;border:2px solid transparent;border-radius:10px;overflow:hidden;padding:0;background:#111;color:#fff;cursor:pointer;position:relative;transition:.25s;opacity:.75}
+.trilho button:hover{opacity:1;transform:translateY(-3px)}
+.trilho button.ativo{border-color:var(--ouro);opacity:1}
+.trilho img{width:100%;height:76px;object-fit:cover;display:block}
+.trilho span{position:absolute;left:0;right:0;bottom:0;font-size:.66rem;font-weight:600;padding:.25rem .4rem;background:linear-gradient(transparent,rgba(0,0,0,.85));text-align:left}
+
+/* hotspots de navegação */
+.hs{width:58px;height:58px;margin:-29px 0 0 -29px;cursor:pointer}
+.hs .anel{position:absolute;inset:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.25),0 4px 14px rgba(0,0,0,.5);background:rgba(142,26,16,.55);display:grid;place-items:center;transition:transform .25s}
+.hs .anel::after{content:"";width:14px;height:14px;border-top:4px solid #fff;border-right:4px solid #fff;transform:translateY(3px) rotate(-45deg)}
+.hs::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--ouro);animation:onda 1.8s infinite}
+@keyframes onda{from{transform:scale(.7);opacity:1}to{transform:scale(1.35);opacity:0}}
+.hs:hover .anel{transform:scale(1.15);background:var(--ouro)}
+.hs .rotulo{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(0,0,0,.75);border:1px solid rgba(242,194,48,.5);padding:.3rem .7rem;border-radius:6px;font:600 .78rem 'Plus Jakarta Sans',sans-serif;opacity:0;transition:.2s;pointer-events:none}
+.hs:hover .rotulo{opacity:1}
+
+/* barra de progresso do tour guiado */
+#progresso{position:absolute;left:0;top:0;height:3px;background:var(--ouro);z-index:11;width:0}
+
+@media (max-width:640px){
+  .topo small{display:none}
+  #cena{font-size:.8rem}
+  .trilho button{width:100px}.trilho img{height:60px}
+}
+</style>
+</head>
+<body>
+<div id="pano"></div>
+<div id="veu"></div>
+<div id="progresso"></div>
+
+<div id="intro"><div><img src="logo.png" alt=""><p>Tour Virtual 360°</p></div></div>
+
+<header class="topo">
+  <img src="logo.png" alt="">
+  <div><b>RIBEIRO</b><small>Tour Virtual 360°</small></div>
+  <span id="cena"></span>
+</header>
+
+<nav class="controles" aria-label="Controles do tour">
+  <button id="bGuiado" title="Tour guiado (automático)" aria-label="Tour guiado">▶</button>
+  <button id="bGira" title="Girar automaticamente" aria-label="Girar">⟳</button>
+  <button id="bMini" title="Mostrar/ocultar ambientes" aria-label="Ambientes">▦</button>
+  <button id="bTela" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+</nav>
+
+<div class="miniaturas" id="miniaturas"><div class="trilho" id="trilho"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+<script>
+// ---------- Cenas: edite nomes, direção inicial (yaw) e conexões aqui ----------
+// yaw/pitch em graus. Os hotspots "ir" apontam para outra cena.
+const CENAS = [
+  { id: 'p11', nome: 'Chegada pela Avenida', yaw: -9, links: [
+      { ir: 'p12', yaw: -9, pitch: -4, rotulo: 'Ir até a loja' },
+      { ir: 'p05', yaw: 45, pitch: -5, rotulo: 'Esquina' } ] },
+  { id: 'p05', nome: 'Esquina · Vista da Fachada', yaw: 0, links: [
+      { ir: 'p09', yaw: 22, pitch: -5, rotulo: 'Fachada Ribeiro' },
+      { ir: 'p08', yaw: 153, pitch: -4, rotulo: 'Esquina oposta' },
+      { ir: 'p11', yaw: -106, pitch: -4, rotulo: 'Avenida' } ] },
+  { id: 'p08', nome: 'Esquina Oposta', yaw: 160, links: [
+      { ir: 'p05', yaw: 124, pitch: -5, rotulo: 'Voltar à esquina' } ] },
+  { id: 'p09', nome: 'Fachada Ribeiro', yaw: -10, links: [
+      { ir: 'p12', yaw: -83, pitch: -5, rotulo: 'Calçada coberta' },
+      { ir: 'p04', yaw: 112, pitch: -5, rotulo: 'Estacionamento' },
+      { ir: 'p05', yaw: -146, pitch: -5, rotulo: 'Esquina' } ] },
+  { id: 'p04', nome: 'Estacionamento para Clientes', yaw: 0, links: [
+      { ir: 'p09', yaw: -112, pitch: -4, rotulo: 'Voltar à fachada' } ] },
+  { id: 'p12', nome: 'Calçada Coberta', yaw: 0, links: [
+      { ir: 'p06', yaw: -79, pitch: -5, rotulo: 'Varanda dos assados' },
+      { ir: 'p11', yaw: 112, pitch: -4, rotulo: 'Avenida' },
+      { ir: 'p09', yaw: -169, pitch: -4, rotulo: 'Fachada' } ] },
+  { id: 'p06', nome: 'Varanda dos Assados', yaw: 0, links: [
+      { ir: 'p07', yaw: -94, pitch: -5, rotulo: 'Entrada e atendimento' },
+      { ir: 'p02', yaw: 36, pitch: -6, rotulo: 'Balcão de assados' },
+      { ir: 'p12', yaw: 108, pitch: -4, rotulo: 'Calçada coberta' } ] },
+  { id: 'p07', nome: 'Entrada e Atendimento', yaw: 0, links: [
+      { ir: 'p03', yaw: -158, pitch: -6, rotulo: 'Balcão de atendimento' },
+      { ir: 'p10', yaw: 121, pitch: -6, rotulo: 'Conveniência' },
+      { ir: 'p06', yaw: -84, pitch: -4, rotulo: 'Varanda dos assados' } ] },
+  { id: 'p02', nome: 'Balcão de Assados', yaw: 0, links: [
+      { ir: 'p07', yaw: 142, pitch: -6, rotulo: 'Entrada' },
+      { ir: 'p06', yaw: -130, pitch: -6, rotulo: 'Varanda' } ] },
+  { id: 'p03', nome: 'Balcão de Atendimento', yaw: 0, links: [
+      { ir: 'p10', yaw: 79, pitch: -6, rotulo: 'Conveniência' },
+      { ir: 'p07', yaw: 146, pitch: -6, rotulo: 'Entrada' },
+      { ir: 'p02', yaw: -117, pitch: -6, rotulo: 'Balcão de assados' } ] },
+  { id: 'p10', nome: 'Conveniência', yaw: -40, links: [
+      { ir: 'p03', yaw: 58, pitch: -6, rotulo: 'Balcão de atendimento' },
+      { ir: 'p07', yaw: 140, pitch: -6, rotulo: 'Saída' } ] },
+];
+const HFOV = 100, porId = id => CENAS.find(c => c.id === id);
+
+const $ = s => document.querySelector(s);
+let viewer, ocupado = false, guiado = null;
+
+function hotspot(div, l) {
+  div.classList.add('hs');
+  div.innerHTML = `<span class="anel"></span><span class="rotulo">${l.rotulo}</span>`;
+}
+
+const scenes = {};
+CENAS.forEach(c => scenes[c.id] = {
+  type: 'equirectangular', panorama: `panos/${c.id}.jpg`, title: c.nome,
+  yaw: c.yaw, pitch: 0, hfov: HFOV, minHfov: 35, maxHfov: 120,
+  hotSpots: c.links.map(l => ({ pitch: l.pitch, yaw: l.yaw, cssClass: 'hs-wrap',
+    createTooltipFunc: hotspot, createTooltipArgs: l,
+    clickHandlerFunc: () => voar(l.ir, l.yaw, l.pitch) }))
+});
+
+viewer = pannellum.viewer('pano', {
+  default: { firstScene: CENAS[0].id, sceneFadeDuration: 1100, autoLoad: true, showControls: false, compass: false,
+             autoRotate: -2, autoRotateInactivityDelay: 6000, friction: 0.12 },
+  scenes
+});
+
+// Transição estilo 3DVista: gira até o ponto, aproxima, funde e "abre" na cena nova
+function voar(alvo, yaw, pitch, dur = 900) {
+  if (ocupado || alvo === viewer.getScene()) return;
+  ocupado = true; viewer.stopAutoRotate();
+  if (yaw === undefined) { yaw = viewer.getYaw(); pitch = -5; }
+  viewer.lookAt(pitch, yaw, 42, dur);
+  $('#veu').classList.add('on');
+  setTimeout(() => viewer.loadScene(alvo, 0, porId(alvo).yaw, 60), dur);
+}
+
+viewer.on('load', () => {
+  $('#intro').classList.add('fim');
+  $('#veu').classList.remove('on');
+  const c = porId(viewer.getScene());
+  $('#cena').textContent = c.nome;
+  document.querySelectorAll('#trilho button').forEach(b => b.classList.toggle('ativo', b.dataset.id === c.id));
+  document.querySelector(`#trilho [data-id="${c.id}"]`)?.scrollIntoView({ inline: 'center', behavior: 'smooth', block: 'nearest' });
+  viewer.setHfov(HFOV, 1600);                                // "dolly out" suave ao chegar
+  setTimeout(() => { ocupado = false; if (guiado) passeio(); else if ($('#bGira').classList.contains('ativo')) viewer.startAutoRotate(-2); }, 1600);
+});
+
+// miniaturas
+$('#trilho').innerHTML = CENAS.map(c => `<button data-id="${c.id}"><img src="panos/thumbs/${c.id}.jpg" alt=""><span>${c.nome}</span></button>`).join('');
+$('#trilho').onclick = e => { const b = e.target.closest('button'); if (b) { parar(); voar(b.dataset.id); } };
+
+// tour guiado: panorâmica lenta em cada ambiente e segue para o próximo, como um vídeo
+let timer;
+function passeio() {
+  clearTimeout(timer);
+  const i = CENAS.findIndex(c => c.id === viewer.getScene()), inicio = viewer.getYaw();
+  const t = 9000;
+  viewer.lookAt(0, inicio - 120, HFOV, t);
+  const p = $('#progresso'); p.style.transition = 'none'; p.style.width = '0';
+  requestAnimationFrame(() => { p.style.transition = `width ${t}ms linear`; p.style.width = '100%'; });
+  timer = setTimeout(() => guiado && voar(CENAS[(i + 1) % CENAS.length].id), t);
+}
+function parar() { guiado = null; clearTimeout(timer); $('#bGuiado').classList.remove('ativo'); $('#bGuiado').textContent = '▶'; const p = $('#progresso'); p.style.transition = 'none'; p.style.width = '0'; }
+$('#bGuiado').onclick = () => {
+  if (guiado) return parar();
+  guiado = true; $('#bGuiado').classList.add('ativo'); $('#bGuiado').textContent = '❚❚'; viewer.stopAutoRotate(); passeio();
+};
+$('#pano').addEventListener('pointerdown', () => guiado && parar());
+
+$('#bGira').classList.add('ativo');
+$('#bGira').onclick = () => {
+  const on = $('#bGira').classList.toggle('ativo');
+  on ? viewer.startAutoRotate(-2) : viewer.stopAutoRotate();
+};
+$('#bMini').onclick = () => $('#miniaturas').classList.toggle('oculto');
+$('#bTela').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+
+// inicia o tour guiado se aberto com ?guiado
+if (location.search.includes('guiado')) viewer.on('load', function once() { viewer.off('load', once); $('#bGuiado').click(); });
+</script>
+</body>
+</html>

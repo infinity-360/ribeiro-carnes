@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ribeiro Carnes e Assados · Maringá-PR</title>
+<meta name="description" content="Ribeiro Carnes, Assados e Conveniência — desde 1984 vendendo qualidade. Av. Pedro Taques, 1256 - Jd Alvorada, Maringá-PR.">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topo">
+  <a href="#inicio" class="logo" aria-label="Ribeiro Carnes - início">
+    <img src="img/logo.png" alt="">
+    <span><b>RIBEIRO</b><small>Carnes, Assados e Conveniência</small></span>
+  </a>
+  <nav aria-label="Navegação principal">
+    <a href="#catalogo">Catálogo de Cortes</a>
+    <a href="#anatomia">Anatomia Bovina</a>
+    <a href="#churrascometro">Churrascômetro</a>
+    <a href="#tour">Tour 360°</a>
+    <a href="#loja">A Loja</a>
+  </nav>
+  <button class="btn-carrinho" id="abrirCarrinho" aria-label="Abrir carrinho">🛒 Seu Pedido <span id="qtdCarrinho">0</span></button>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+  <video autoplay muted loop playsinline poster="img/produtos/Picanha_Nelore_Prime_a5b3e145.webp">
+    <source src="video/Raw_beef_cuts_showcased_in_20261021220406_79bcc7ea.mp4" type="video/mp4">
+  </video>
+  <div class="hero-txt">
+    <img class="logo-hero" src="img/logo.png" alt="">
+    <p class="sobre">Carnes, Assados e Conveniência · Maringá-PR · Desde 1984</p>
+    <h1>Ribeiro <span>Carnes e Assados</span></h1>
+    <p class="lead">Cortes bovinos selecionados, Picanha Nelore Prime, assados e conveniência com pesagem exata na balança. Peça pelo WhatsApp e retire ou receba em casa.</p>
+    <div class="acoes">
+      <a class="btn ouro" href="#catalogo">Explorar catálogo de cortes →</a>
+      <a class="btn contorno" href="#churrascometro">Calcular meu churrasco</a>
+      <a class="btn contorno" href="https://wa.me/554432631918" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </div>
+  </div>
+  <ul class="selos">
+    <li><b>+40 anos de tradição</b><span>Desde 1984 em Maringá</span></li>
+    <li><b>Precisão de 100g</b><span>Pesagem aferida na balança</span></li>
+    <li><b>Estacionamento grátis</b><span>Rotativo para clientes</span></li>
+    <li><b>Delivery</b><span>Pedidos por telefone e WhatsApp</span></li>
+  </ul>
+</section>
+
+<section class="sec" id="catalogo">
+  <p class="sobre">Balcão de carnes selecionadas · pesagem exata</p>
+  <h2>Catálogo de Cortes Nobres</h2>
+  <p class="sub">Escolha seus cortes e ajuste o peso. O pedido é enviado direto para o nosso WhatsApp.</p>
+  <div class="filtros">
+    <div class="cats" id="cats" role="tablist"></div>
+    <select id="ordem" aria-label="Ordenar">
+      <option value="destaque">Destaques da Casa</option>
+      <option value="menor">Menor Preço</option>
+      <option value="maior">Maior Preço</option>
+    </select>
+  </div>
+  <div class="grade" id="grade"></div>
+  <button class="btn contorno centro" id="verTodos">Ver todos os cortes</button>
+</section>
+
+<section class="sec escuro grelha">
+  <video controls loop playsinline preload="metadata" poster="img/produtos/Picanha_Nelore_Prime_a5b3e145.webp">
+    <source src="video/Picanha_steak_sizzling_on_grill_20261021221724_e89544e6.mp4" type="video/mp4">
+  </video>
+  <div>
+    <p class="sobre">Experiência na grelha · selamento Maillard</p>
+    <h2>Da Nossa Casa para a Sua Brasa</h2>
+    <p>Nossa Picanha Nelore Prime tem capa de gordura uniforme e ótimo marmoreio. Em fogo forte, a gordura derrete e penetra na fibra.</p>
+    <ol class="passos">
+      <li><b>Selamento inicial na brasa</b> Sele a peça a 15cm da brasa viva por 3 minutos de cada lado com sal grosso ou sal de parrilla.</li>
+      <li><b>Descanso das fibras</b> Deixe descansar 2 minutos na tábua antes de fatiar contra as fibras.</li>
+    </ol>
+    <button class="btn ouro" data-add="picanha-nelore-prime">Pedir Picanha Prime</button>
+  </div>
+</section>
+
+<section class="sec" id="anatomia">
+  <p class="sobre">Guia de desossa</p>
+  <h2>A Anatomia Bovina &amp; Seus Cortes</h2>
+  <p class="sub">Selecione a região para ver os cortes e preços no balcão.</p>
+  <div class="anatomia">
+    <img src="img/anatomia-bovina.webp" alt="Mapa anatômico do boi com as regiões de corte">
+    <div>
+      <div class="regioes" id="regioes"></div>
+      <p id="regiaoTxt" class="regiao-txt"></p>
+      <ul id="regiaoCortes" class="lista-cortes"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec escuro" id="churrascometro">
+  <p class="sobre">Churrascômetro</p>
+  <h2>Quanto de carne eu preciso?</h2>
+  <p class="sub">Média usada no balcão: 400g por homem, 300g por mulher, 150g por criança.</p>
+  <form class="calc" id="calc">
+    <label>Homens <input type="number" min="0" value="4" name="h"></label>
+    <label>Mulheres <input type="number" min="0" value="4" name="m"></label>
+    <label>Crianças <input type="number" min="0" value="2" name="c"></label>
+  </form>
+  <p class="resultado" id="resultado"></p>
+</section>
+
+<section class="sec escuro" id="tour">
+  <p class="sobre">Tour virtual 360°</p>
+  <h2>Conheça a Loja por Dentro</h2>
+  <p class="sub">Arraste para olhar em volta e clique nas setas para andar pela loja. Use ▶ para o passeio guiado.</p>
+  <div class="tour"><iframe src="tour/index.html" title="Tour virtual 360° Ribeiro Carnes" allow="fullscreen; gyroscope; accelerometer" allowfullscreen loading="lazy"></iframe></div>
+  <a class="btn contorno centro" href="tour/index.html" target="_blank" rel="noopener">Abrir em tela cheia</a>
+</section>
+
+<section class="sec" id="loja">
+  <p class="sobre">@ribeirocarnes</p>
+  <h2>Nossa Loja</h2>
+  <div class="insta" id="insta"></div>
+  <a class="btn contorno centro" href="https://www.instagram.com/ribeirocarnes/" target="_blank" rel="noopener">Seguir no Instagram</a>
+</section>
+</main>
+
+<footer class="rodape">
+  <div>
+    <img class="logo-rodape" src="img/logo.png" alt=""><b class="marca">RIBEIRO</b>
+    <p>Carnes, Assados e Conveniência<br>🥩 Desde 1984 vendendo qualidade</p>
+  </div>
+  <div>
+    <h3>Onde estamos</h3>
+    <p>📍 Av. Pedro Taques, 1256 - Jd Alvorada, Maringá-PR</p>
+    <p><a href="https://www.google.com/maps/search/?api=1&query=Av.+Pedro+Taques,+1256,+Maring%C3%A1+PR" target="_blank" rel="noopener">Abrir no mapa</a></p>
+  </div>
+  <div>
+    <h3>Contato</h3>
+    <p>📞 <a href="tel:+554432631918">(44) 3263-1918</a></p>
+    <p>💬 <a href="https://wa.me/554432631918" target="_blank" rel="noopener">WhatsApp (44) 3263-1918</a></p>
+    <p>📷 <a href="https://www.instagram.com/ribeirocarnes/" target="_blank" rel="noopener">@ribeirocarnes</a></p>
+  </div>
+  <p class="aviso">⚠️ Único meio de compras online do Ribeiro é por ligação telefônica ou WhatsApp (44) 3263-1918. Não compre por links de terceiros.</p>
+</footer>
+
+<aside class="carrinho" id="carrinho" aria-hidden="true">
+  <div class="carrinho-topo"><h2>Seu Pedido</h2><button id="fecharCarrinho" aria-label="Fechar">✕</button></div>
+  <ul id="itens"></ul>
+  <div class="carrinho-rodape">
+    <p>Total estimado: <b id="total">R$ 0,00</b></p>
+    <small>Valor final confirmado na pesagem.</small>
+    <label>Nome <input id="nome" autocomplete="name"></label>
+    <label>Observações <input id="obs" placeholder="Ex.: fatiar em bifes de 2cm, retirar na loja"></label>
+    <button class="btn ouro" id="enviar">Enviar pedido no WhatsApp</button>
+  </div>
+</aside>
+<div class="veu" id="veu"></div>
+
+<a class="zap" href="https://wa.me/554432631918" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+
+<script src="produtos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
